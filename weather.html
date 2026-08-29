@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="weather.css">
+
+<title>Weather Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --blue: #173c91;
+    --blue2: #2845aa;
+    --dark: #10254c;
+    --light-blue: #edf5ff;
+    --text: #14284b;
+    --muted: #71809a;
+    --border: #e3e8f0;
+    --white: #ffffff;
+    --yellow: #ffc928;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f1f6fd;
+    color: var(--text);
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    height: 92px;
+    background: linear-gradient(105deg, #173b8c, #263ba5);
+    color: white;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 48px;
+
+    gap: 40px;
+
+    border-radius: 0 0 28px 28px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 250px;
+}
+
+.logo-icon {
+    font-size: 38px;
+}
+
+.logo-text {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.search-box {
+    height: 50px;
+    width: 475px;
+
+    background: rgba(255,255,255,.09);
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    border-radius: 13px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 16px;
+
+    color: white;
+}
+
+.search-box span {
+    font-size: 18px;
+    margin-right: 10px;
+}
+
+.search-box input {
+    background: transparent;
+    border: 0;
+    outline: none;
+
+    width: 100%;
+
+    color: white;
+    font-size: 15px;
+}
+
+.search-box input::placeholder {
+    color: #f0f3ff;
+}
+
+.search-icon {
+    font-size: 22px;
+}
+
+.nav {
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 44px;
+}
+
+.nav a {
+    color: #dfe6ff;
+    text-decoration: none;
+
+    font-size: 16px;
+}
+
+.nav a.active {
+    color: white;
+    font-weight: 700;
+
+    position: relative;
+}
+
+.nav a.active::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: -17px;
+
+    height: 3px;
+
+    background: white;
+    border-radius: 10px;
+}
+
+.theme {
+    font-size: 26px;
+    margin-left: 5px;
+}
+
+
+/* =========================
+   MAIN
+========================= */
+
+.container {
+    width: calc(100% - 96px);
+    max-width: 1450px;
+
+    margin: 34px auto;
+}
+
+.top-grid {
+    display: grid;
+
+    grid-template-columns: 1.35fr 1fr;
+
+    gap: 28px;
+}
+
+
+/* =========================
+   CURRENT WEATHER
+========================= */
+
+.current-weather {
+    min-height: 475px;
+
+    border-radius: 17px;
+
+    overflow: hidden;
+
+    position: relative;
+
+    color: white;
+
+    padding: 28px;
+    
+    /*
+       Replace this URL with your own Lahore/Minar-e-Pakistan image
+       for an even closer match to the screenshot.
+    */
+    background:
+        linear-gradient(
+            90deg,
+            rgba(34,111,211,.90),
+            rgba(48,112,210,.56),
+            rgba(28,67,125,.20)
+        ),
+        linear-gradient(
+            180deg,
+            #70a3e8 0%,
+            #8eb1dc 45%,
+            #65816c 100%
+        );
+}
+
+.current-weather::after {
+    content: "🏛️";
+
+    position: absolute;
+
+    right: 14%;
+    bottom: 45px;
+
+    font-size: 190px;
+
+    opacity: .32;
+
+    filter: grayscale(1);
+}
+
+.location {
+    font-size: 24px;
+    font-weight: 700;
+
+    position: relative;
+    z-index: 2;
+}
+
+.date {
+    margin-top: 10px;
+
+    font-size: 14px;
+
+    color: #e6f0ff;
+
+    position: relative;
+    z-index: 2;
+}
+
+.temperature-row {
+    display: flex;
+    align-items: center;
+
+    gap: 40px;
+
+    margin-top: 30px;
+
+    position: relative;
+    z-index: 2;
+}
+
+.temperature {
+    font-size: 118px;
+
+    line-height: .9;
+
+    font-weight: 700;
+
+    letter-spacing: -6px;
+}
+
+.degree {
+    font-size: 42px;
+
+    vertical-align: top;
+
+    letter-spacing: 0;
+}
+
+.sun {
+    font-size: 76px;
+}
+
+.condition {
+    margin-top: 8px;
+
+    font-size: 25px;
+
+    font-weight: 700;
+
+    position: relative;
+    z-index: 2;
+}
+
+.feels {
+    margin-top: 12px;
+
+    font-size: 18px;
+
+    position: relative;
+    z-index: 2;
+}
+
+.weather-details {
+    position: absolute;
+
+    left: 30px;
+    right: 30px;
+    bottom: 76px;
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 20px;
+
+    z-index: 3;
+}
+
+.detail {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+}
+
+.detail-icon {
+    font-size: 27px;
+}
+
+.detail-title {
+    font-size: 13px;
+
+    color: #e7f0ff;
+}
+
+.detail-value {
+    margin-top: 3px;
+
+    font-size: 14px;
+
+    font-weight: 700;
+}
+
+.updated {
+    position: absolute;
+
+    left: 28px;
+    bottom: 20px;
+
+    background: rgba(20,71,135,.55);
+
+    border-radius: 8px;
+
+    padding: 11px 15px;
+
+    font-size: 12px;
+
+    z-index: 4;
+}
+
+
+/* =========================
+   RIGHT SIDE
+========================= */
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+
+/* =========================
+   ALERT
+========================= */
+
+.card {
+    background: white;
+
+    border-radius: 17px;
+
+    box-shadow: 0 3px 15px rgba(36,65,110,.05);
+
+    border: 1px solid #edf0f5;
+}
+
+.alert-card {
+    padding: 24px;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    font-size: 17px;
+
+    font-weight: 700;
+
+    margin-bottom: 18px;
+}
+
+.alert-icon {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    background: #fff4ef;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 20px;
+}
+
+.alert-box {
+    background: #fffaf0;
+
+    border: 1px solid #f0dc94;
+
+    border-radius: 12px;
+
+    padding: 17px 20px;
+
+    position: relative;
+}
+
+.alert-title {
+    font-size: 15px;
+
+    font-weight: 700;
+
+    margin-bottom: 8px;
+}
+
+.alert-description {
+    font-size: 13px;
+
+    color: #5f6570;
+
+    line-height: 1.5;
+
+    max-width: 90%;
+}
+
+.alert-date {
+    margin-top: 13px;
+
+    font-size: 12px;
+
+    color: #737984;
+}
+
+.alert-arrow {
+    position: absolute;
+
+    right: 20px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    font-size: 24px;
+
+    color: #505050;
+}
+
+
+/* =========================
+   HOURLY
+========================= */
+
+.hourly-card {
+    padding: 23px 17px 17px;
+}
+
+.heading-row {
+    display: flex;
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 0 7px 17px;
+}
+
+.heading-row h3 {
+    font-size: 17px;
+}
+
+.view-link {
+    color: #1d4b9f;
+
+    text-decoration: none;
+
+    font-size: 13px;
+}
+
+.hourly-list {
+    display: grid;
+
+    grid-template-columns: repeat(7, 1fr);
+
+    gap: 7px;
+}
+
+.hour {
+    border: 1px solid #edf0f4;
+
+    border-radius: 11px;
+
+    padding: 15px 5px;
+
+    text-align: center;
+
+    min-height: 145px;
+}
+
+.hour.active {
+    border-color: #7ab3e9;
+
+    background: #f6fbff;
+}
+
+.hour-time {
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+.hour-icon {
+    font-size: 35px;
+
+    margin: 15px 0;
+}
+
+.hour-temp {
+    font-size: 16px;
+
+    font-weight: 700;
+}
+
+
+/* =========================
+   BOTTOM GRID
+========================= */
+
+.bottom-grid {
+    margin-top: 20px;
+
+    display: grid;
+
+    grid-template-columns: 3fr 1.08fr;
+
+    gap: 20px;
+}
+
+
+/* =========================
+   7 DAY
+========================= */
+
+.forecast-card {
+    padding: 22px 18px;
+}
+
+.days {
+    display: grid;
+
+    grid-template-columns: repeat(7, 1fr);
+
+    gap: 15px;
+}
+
+.day {
+    border: 1px solid #e7ebf0;
+
+    border-radius: 11px;
+
+    padding: 15px 8px;
+
+    text-align: center;
+
+    min-height: 175px;
+}
+
+.day.active {
+    background: #f7fbff;
+
+    border-color: #91c3eb;
+}
+
+.day-name {
+    font-weight: 700;
+
+    font-size: 14px;
+}
+
+.day-date {
+    margin-top: 7px;
+
+    font-size: 12px;
+
+    color: #5e6675;
+}
+
+.day-icon {
+    margin: 18px 0;
+
+    font-size: 38px;
+}
+
+.day-temp {
+    font-size: 16px;
+
+    font-weight: 700;
+}
+
+.day-temp span {
+    color: #697382;
+
+    font-weight: 400;
+}
+
+
+/* =========================
+   ADDITIONAL INFO
+========================= */
+
+.additional {
+    padding: 22px;
+}
+
+.info-list {
+    margin-top: 5px;
+}
+
+.info-row {
+    min-height: 50px;
+
+    display: flex;
+
+    align-items: center;
+
+    border-bottom: 1px solid #edf0f4;
+
+    gap: 12px;
+}
+
+.info-row:last-child {
+    border-bottom: 0;
+}
+
+.info-icon {
+    font-size: 20px;
+
+    width: 24px;
+}
+
+.info-name {
+    font-size: 13px;
+
+    color: #4f596b;
+
+    flex: 1;
+}
+
+.info-value {
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+.high {
+    color: #d73737;
+}
+
+.red-dot {
+    display: inline-block;
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+
+    background: #ff5252;
+
+    margin-left: 8px;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    margin-top: 30px;
+
+    background: #102e63;
+
+    color: white;
+
+    min-height: 118px;
+
+    padding: 25px 55px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    border-radius: 0 0 25px 25px;
+}
+
+.footer-logo {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    font-size: 18px;
+
+    font-weight: 700;
+}
+
+.footer-description {
+    margin-top: 12px;
+
+    font-size: 12px;
+
+    color: #c8d4eb;
+}
+
+.footer-description span {
+    color: #62a2ee;
+}
+
+.footer-links {
+    display: flex;
+
+    gap: 55px;
+}
+
+.footer-links a {
+    color: #cbd5e9;
+
+    text-decoration: none;
+
+    font-size: 14px;
+}
+
+.copyright {
+    color: #cbd5e9;
+
+    font-size: 13px;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width: 1100px) {
+
+    .header {
+        padding: 0 25px;
+    }
+
+    .logo {
+        min-width: auto;
+    }
+
+    .search-box {
+        width: 300px;
+    }
+
+    .nav {
+        gap: 20px;
+    }
+
+    .container {
+        width: calc(100% - 40px);
+    }
+
+    .top-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer {
+        padding: 25px;
+    }
+}
+
+
+@media(max-width: 750px) {
+
+    .header {
+        height: auto;
+
+        padding: 18px;
+
+        flex-wrap: wrap;
+
+        gap: 18px;
+    }
+
+    .logo {
+        flex: 1;
+    }
+
+    .search-box {
+        order: 3;
+
+        width: 100%;
+    }
+
+    .nav {
+        gap: 14px;
+    }
+
+    .nav a {
+        font-size: 13px;
+    }
+
+    .theme {
+        display: none;
+    }
+
+    .container {
+        width: calc(100% - 24px);
+
+        margin-top: 20px;
+    }
+
+    .current-weather {
+        min-height: 530px;
+    }
+
+    .temperature {
+        font-size: 80px;
+    }
+
+    .temperature-row {
+        gap: 15px;
+    }
+
+    .sun {
+        font-size: 55px;
+    }
+
+    .weather-details {
+        grid-template-columns: repeat(2, 1fr);
+
+        bottom: 70px;
+    }
+
+    .hourly-list {
+        overflow-x: auto;
+
+        grid-template-columns: repeat(7, 95px);
+
+        padding-bottom: 8px;
+    }
+
+    .days {
+        overflow-x: auto;
+
+        grid-template-columns: repeat(7, 110px);
+
+        padding-bottom: 8px;
+    }
+
+    .footer {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 25px;
+    }
+
+    .footer-links {
+        gap: 25px;
+
+        flex-wrap: wrap;
+    }
+}
+
+
+@media(max-width: 500px) {
+
+    .nav a:nth-child(3) {
+        display: none;
+    }
+
+    .location {
+        font-size: 19px;
+    }
+
+    .temperature {
+        font-size: 67px;
+    }
+
+    .degree {
+        font-size: 27px;
+    }
+
+    .condition {
+        font-size: 21px;
+    }
+
+    .current-weather::after {
+        font-size: 120px;
+    }
+
+    .alert-description {
+        font-size: 12px;
+    }
+
+    .footer-links {
+        display: grid;
+
+        grid-template-columns: repeat(2, 1fr);
+
+        gap: 15px 30px;
+    }
+
+    .copyright {
+        font-size: 11px;
+    }
+}
+</style>
+</head>
+
+
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header class="header">
+
+    <div class="logo">
+        <div class="logo-icon">🌤️</div>
+
+        <div class="logo-text">
+            Weather Portal
+        </div>
+    </div>
+
+
+    <div class="search-box">
+
+        <span>⌖</span>
+
+        <input
+            type="text"
+            id="citySearch"
+            placeholder="Lahore, PK"
+        >
+
+        <span class="search-icon">⌕</span>
+
+    </div>
+
+
+    <nav class="nav">
+
+        <a href="#" class="active">
+            Home
+        </a>
+
+        <a href="#">
+            Forecast
+        </a>
+
+        <a href="#">
+            About
+        </a>
+
+        <span class="theme">
+            ☼
+        </span>
+
+    </nav>
+
+</header>
+
+
+
+<main class="container">
+
+
+    <!-- =========================
+         TOP SECTION
+    ========================== -->
+
+    <div class="top-grid">
+
+
+        <!-- CURRENT WEATHER -->
+
+        <section class="current-weather">
+
+            <div class="location">
+                ⌖ Lahore, Pakistan
+            </div>
+
+            <div class="date">
+                Saturday, May 24, 2025 • 2:30 PM
+            </div>
+
+
+            <div class="temperature-row">
+
+                <div class="temperature">
+                    32<span class="degree">°C</span>
+                </div>
+
+                <div class="sun">
+                    ☀️
+                </div>
+
+            </div>
+
+
+            <div class="condition">
+                Sunny
+            </div>
+
+            <div class="feels">
+                Feels like 34°C
+            </div>
+
+
+            <div class="weather-details">
+
+                <div class="detail">
+
+                    <div class="detail-icon">
+                        ♧
+                    </div>
+
+                    <div>
+                        <div class="detail-title">
+                            Humidity
+                        </div>
+
+                        <div class="detail-value">
+                            28%
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <div class="detail-icon">
+                        ≋
+                    </div>
+
+                    <div>
+                        <div class="detail-title">
+                            Wind
+                        </div>
+
+                        <div class="detail-value">
+                            12 km/h
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <div class="detail-icon">
+                        ◉
+                    </div>
+
+                    <div>
+                        <div class="detail-title">
+                            Pressure
+                        </div>
+
+                        <div class="detail-value">
+                            1006 hPa
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <div class="detail-icon">
+                        ◎
+                    </div>
+
+                    <div>
+                        <div class="detail-title">
+                            Visibility
+                        </div>
+
+                        <div class="detail-value">
+                            10 km
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="updated">
+                ⟳ &nbsp; Last updated: just now
+            </div>
+
+        </section>
+
+
+
+        <!-- RIGHT COLUMN -->
+
+        <div class="right-column">
+
+
+            <!-- ALERT -->
+
+            <section class="card alert-card">
+
+                <div class="card-heading">
+
+                    <div class="alert-icon">
+                        🔔
+                    </div>
+
+                    Weather Alerts
+
+                </div>
+
+
+                <div class="alert-box">
+
+                    <div class="alert-title">
+                        ⚠️ &nbsp; High Temperature Alert
+                    </div>
+
+                    <div class="alert-description">
+                        High temperatures expected in Lahore.
+                        Stay hydrated and avoid direct sun exposure.
+                    </div>
+
+                    <div class="alert-date">
+                        May 24, 2025 • 12:00 PM
+                    </div>
+
+                    <div class="alert-arrow">
+                        ›
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- HOURLY -->
+
+            <section class="card hourly-card">
+
+                <div class="heading-row">
+
+                    <h3>
+                        Hourly Forecast
+                    </h3>
+
+                    <a href="#" class="view-link">
+                        View full forecast →
+                    </a>
+
+                </div>
+
+
+                <div class="hourly-list">
+
+                    <div class="hour active">
+                        <div class="hour-time">Now</div>
+                        <div class="hour-icon">☀️</div>
+                        <div class="hour-temp">32°C</div>
+                    </div>
+
+                    <div class="hour">
+                        <div class="hour-time">3 PM</div>
+                        <div class="hour-icon">☀️</div>
+                        <div class="hour-temp">33°C</div>
+                    </div>
+
+                    <div class="hour">
+                        <div class="hour-time">4 PM</div>
+                        <div class="hour-icon">🌤️</div>
+                        <div class="hour-temp">33°C</div>
+                    </div>
+
+                    <div class="hour">
+                        <div class="hour-time">5 PM</div>
+                        <div class="hour-icon">🌤️</div>
+                        <div class="hour-temp">32°C</div>
+                    </div>
+
+                    <div class="hour">
+                        <div class="hour-time">6 PM</div>
+                        <div class="hour-icon">☀️</div>
+                        <div class="hour-temp">31°C</div>
+                    </div>
+
+                    <div class="hour">
+                        <div class="hour-time">7 PM</div>
+                        <div class="hour-icon">🌙</div>
+                        <div class="hour-temp">29°C</div>
+                    </div>
+
+                    <div class="hour">
+                        <div class="hour-time">8 PM</div>
+                        <div class="hour-icon">🌙</div>
+                        <div class="hour-temp">27°C</div>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         BOTTOM SECTION
+    ========================== -->
+
+    <div class="bottom-grid">
+
+
+        <!-- 7 DAY FORECAST -->
+
+        <section class="card forecast-card">
+
+            <div class="heading-row">
+
+                <h3>
+                    7-Day Forecast
+                </h3>
+
+                <a href="#" class="view-link">
+                    View full forecast →
+                </a>
+
+            </div>
+
+
+            <div class="days">
+
+
+                <div class="day active">
+
+                    <div class="day-name">
+                        Sat
+                    </div>
+
+                    <div class="day-date">
+                        May 24
+                    </div>
+
+                    <div class="day-icon">
+                        ☀️
+                    </div>
+
+                    <div class="day-temp">
+                        33° <span>/ 22°</span>
+                    </div>
+
+                </div>
+
+
+                <div class="day">
+
+                    <div class="day-name">
+                        Sun
+                    </div>
+
+                    <div class="day-date">
+                        May 25
+                    </div>
+
+                    <div class="day-icon">
+                        ☀️
+                    </div>
+
+                    <div class="day-temp">
+                        34° <span>/ 23°</span>
+                    </div>
+
+                </div>
+
+
+                <div class="day">
+
+                    <div class="day-name">
+                        Mon
+                    </div>
+
+                    <div class="day-date">
+                        May 26
+                    </div>
+
+                    <div class="day-icon">
+                        🌤️
+                    </div>
+
+                    <div class="day-temp">
+                        35° <span>/ 24°</span>
+                    </div>
+
+                </div>
+
+
+                <div class="day">
+
+                    <div class="day-name">
+                        Tue
+                    </div>
+
+                    <div class="day-date">
+                        May 27
+                    </div>
+
+                    <div class="day-icon">
+                        ☁️
+                    </div>
+
+                    <div class="day-temp">
+                        32° <span>/ 22°</span>
+                    </div>
+
+                </div>
+
+
+                <div class="day">
+
+                    <div class="day-name">
+                        Wed
+                    </div>
+
+                    <div class="day-date">
+                        May 28
+                    </div>
+
+                    <div class="day-icon">
+                        🌧️
+                    </div>
+
+                    <div class="day-temp">
+                        30° <span>/ 21°</span>
+                    </div>
+
+                </div>
+
+
+                <div class="day">
+
+                    <div class="day-name">
+                        Thu
+                    </div>
+
+                    <div class="day-date">
+                        May 29
+                    </div>
+
+                    <div class="day-icon">
+                        ⛈️
+                    </div>
+
+                    <div class="day-temp">
+                        29° <span>/ 20°</span>
+                    </div>
+
+                </div>
+
+
+                <div class="day">
+
+                    <div class="day-name">
+                        Fri
+                    </div>
+
+                    <div class="day-date">
+                        May 30
+                    </div>
+
+                    <div class="day-icon">
+                        ☀️
+                    </div>
+
+                    <div class="day-temp">
+                        31° <span>/ 21°</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ADDITIONAL INFO -->
+
+        <section class="card additional">
+
+            <div class="heading-row">
+                <h3>
+                    Additional Info
+                </h3>
+            </div>
+
+
+            <div class="info-list">
+
+
+                <div class="info-row">
+
+                    <div class="info-icon">
+                        ⚙
+                    </div>
+
+                    <div class="info-name">
+                        UV Index
+                    </div>
+
+                    <div class="info-value high">
+                        Very High
+                        <span class="red-dot"></span>
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <div class="info-icon">
+                        🌅
+                    </div>
+
+                    <div class="info-name">
+                        Sunrise
+                    </div>
+
+                    <div class="info-value">
+                        5:08 AM
+                    </div>
+
+                    <div>
+                        ›
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <div class="info-icon">
+                        🌇
+                    </div>
+
+                    <div class="info-name">
+                        Sunset
+                    </div>
+
+                    <div class="info-value">
+                        7:12 PM
+                    </div>
+
+                    <div>
+                        ›
+                    </div>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <div class="info-icon">
+                        💧
+                    </div>
+
+                    <div class="info-name">
+                        Chance of Rain
+                    </div>
+
+                    <div class="info-value">
+                        0%
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer class="footer">
+
+
+    <div>
+
+        <div class="footer-logo">
+            🌤️ Weather Portal
+        </div>
+
+        <div class="footer-description">
+            Real-time weather data by
+            <span>OpenWeatherMap</span>
+        </div>
+
+    </div>
+
+
+    <div class="footer-links">
+
+        <a href="#">
+            Home
+        </a>
+
+        <a href="#">
+            Forecast
+        </a>
+
+        <a href="#">
+            About
+        </a>
+
+        <a href="#">
+            Contact
+        </a>
+
+    </div>
+
+
+    <div class="copyright">
+        © 2025 Weather Portal. All rights reserved.
+    </div>
+
+
+</footer>
+
+
+
+<script>
+
+/* =========================
+   CITY SEARCH
+========================= */
+
+const searchInput = document.getElementById("citySearch");
+
+searchInput.addEventListener("keypress", function(event) {
+
+    if (event.key === "Enter") {
+
+        const city = searchInput.value.trim();
+
+        if (city !== "") {
+
+            document.querySelector(".location").innerHTML =
+                "⌖ " + city;
+
+            alert(
+                "Searching weather for " + city
+            );
+        }
+
+    }
+
+});
+
+
+/* =========================
+   HOURLY CARD INTERACTION
+========================= */
+
+const hours = document.querySelectorAll(".hour");
+
+hours.forEach(hour => {
+
+    hour.addEventListener("click", () => {
+
+        hours.forEach(item =>
+            item.classList.remove("active")
+        );
+
+        hour.classList.add("active");
+
+    });
+
+});
+
+
+/* =========================
+   7 DAY CARD INTERACTION
+========================= */
+
+const days = document.querySelectorAll(".day");
+
+days.forEach(day => {
+
+    day.addEventListener("click", () => {
+
+        days.forEach(item =>
+            item.classList.remove("active")
+        );
+
+        day.classList.add("active");
+
+    });
+
+});
+
+
+/* =========================
+   THEME BUTTON
+========================= */
+
+document.querySelector(".theme").addEventListener(
+    "click",
+    function() {
+
+        document.body.classList.toggle("dark-mode");
+
+    }
+);
+
+</script>
+
+</body>
+</html>
